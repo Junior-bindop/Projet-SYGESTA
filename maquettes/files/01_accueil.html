@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>SYGALIN SAS — Accueil</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0D2B45;--blue:#1565C0;--teal:#00897B;--accent:#F57C00;
+  --light:#F0F4F8;--white:#fff;--gray:#546E7A;--border:#CFD8DC;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--navy);width:1440px;min-height:900px;}
+
+/* NAVBAR */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 60px;height:72px;
+  background:rgba(13,43,69,0.97);backdrop-filter:blur(12px);
+  z-index:100;border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.nav-logo{display:flex;align-items:center;gap:12px;}
+.nav-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.nav-logo-icon span{color:#fff;font-family:'Sora',sans-serif;font-weight:800;font-size:14px;letter-spacing:1px;}
+.nav-brand{font-family:'Sora',sans-serif;font-weight:700;font-size:18px;color:#fff;letter-spacing:0.5px;}
+.nav-brand span{color:var(--teal);}
+.nav-links{display:flex;align-items:center;gap:8px;}
+.nav-btn{padding:10px 22px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none;}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.25);color:#fff;}
+.btn-ghost:hover{background:rgba(255,255,255,0.1);}
+.btn-solid{background:var(--teal);border:1px solid var(--teal);color:#fff;}
+.btn-solid:hover{background:#00796B;}
+
+/* HERO */
+.hero{
+  padding-top:72px;min-height:100vh;
+  background:linear-gradient(160deg,var(--navy) 0%,#1a3a5c 60%,#0D3B30 100%);
+  display:flex;align-items:center;
+  position:relative;overflow:hidden;
+}
+.hero-bg-circle{position:absolute;border-radius:50%;opacity:.06;}
+.hero-bg-circle.c1{width:700px;height:700px;background:var(--teal);top:-200px;right:-100px;}
+.hero-bg-circle.c2{width:400px;height:400px;background:var(--blue);bottom:-100px;left:100px;}
+.hero-content{position:relative;z-index:2;padding:0 60px;max-width:780px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,137,123,0.2);border:1px solid rgba(0,137,123,0.4);padding:6px 16px;border-radius:20px;margin-bottom:28px;}
+.hero-badge span{font-size:12px;color:var(--teal);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.hero h1{font-family:'Sora',sans-serif;font-size:58px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:24px;}
+.hero h1 span{color:var(--teal);}
+.hero p{font-size:18px;color:rgba(255,255,255,0.7);line-height:1.7;max-width:560px;font-weight:300;}
+.hero-stats{display:flex;gap:48px;margin-top:48px;}
+.stat{display:flex;flex-direction:column;gap:4px;}
+.stat-val{font-family:'Sora',sans-serif;font-size:32px;font-weight:800;color:var(--teal);}
+.stat-label{font-size:13px;color:rgba(255,255,255,0.5);font-weight:300;}
+
+/* ABOUT SECTION */
+.about{padding:80px 60px;background:var(--white);}
+.section-tag{font-size:12px;font-weight:600;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+.section-title{font-family:'Sora',sans-serif;font-size:36px;font-weight:700;color:var(--navy);margin-bottom:16px;line-height:1.2;}
+.section-line{width:48px;height:3px;background:var(--teal);margin-bottom:32px;border-radius:2px;}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;}
+.about-text p{font-size:15px;line-height:1.8;color:var(--gray);margin-bottom:16px;}
+.info-cards{display:flex;flex-direction:column;gap:16px;}
+.info-card{background:var(--light);border-radius:12px;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;border-left:3px solid var(--teal);}
+.info-icon{width:40px;height:40px;background:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.info-icon svg{width:18px;height:18px;fill:var(--teal);}
+.info-card h4{font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px;}
+.info-card p{font-size:13px;color:var(--gray);line-height:1.5;}
+
+/* MISSION */
+.mission{padding:80px 60px;background:linear-gradient(135deg,var(--navy),#1a3a5c);}
+.mission .section-title{color:#fff;}
+.mission .section-tag{color:var(--teal);}
+.mission-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;}
+.mission-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:32px;transition:all .3s;}
+.mission-card:hover{background:rgba(0,137,123,0.1);border-color:rgba(0,137,123,0.3);}
+.mcard-num{font-family:'Sora',sans-serif;font-size:48px;font-weight:800;color:rgba(0,137,123,0.3);margin-bottom:16px;}
+.mcard-title{font-family:'Sora',sans-serif;font-size:18px;font-weight:600;color:#fff;margin-bottom:12px;}
+.mcard-text{font-size:14px;color:rgba(255,255,255,0.6);line-height:1.7;}
+
+/* FOOTER */
+footer{background:#071929;padding:32px 60px;display:flex;justify-content:space-between;align-items:center;}
+footer p{font-size:13px;color:rgba(255,255,255,0.4);}
+.footer-links{display:flex;gap:24px;}
+.footer-links a{font-size:13px;color:rgba(255,255,255,0.4);text-decoration:none;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon"><span>SYG</span></div>
+    <span class="nav-brand">SYGALIN <span>SAS</span></span>
+  </div>
+  <div class="nav-links">
+    <a href="#" class="nav-btn btn-ghost">Demande de Stage</a>
+    <a href="#" class="nav-btn btn-solid">Se Connecter</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg-circle c1"></div>
+  <div class="hero-bg-circle c2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span>Ngaoundéré, Cameroun</span>
+    </div>
+    <h1>Bienvenue chez<br><span>SYGALIN SAS</span></h1>
+    <p>Société spécialisée dans les systèmes de gestion, l'ingénierie et les solutions numériques innovantes pour les entreprises et institutions.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-val">10+</span><span class="stat-label">Années d'expérience</span></div>
+      <div class="stat"><span class="stat-val">200+</span><span class="stat-label">Projets réalisés</span></div>
+      <div class="stat"><span class="stat-val">50+</span><span class="stat-label">Stagiaires formés</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="about-grid">
+    <div class="about-text">
+      <p class="section-tag">À propos</p>
+      <h2 class="section-title">Qui sommes-nous ?</h2>
+      <div class="section-line"></div>
+      <p>SYGALIN SAS est une entreprise camerounaise fondée avec la mission d'apporter des solutions technologiques de pointe aux défis opérationnels des organisations. Nous intervenons dans les domaines du conseil, du développement logiciel, et de l'ingénierie des systèmes d'information.</p>
+      <p>Engagés dans le développement des talents locaux, nous accueillons régulièrement des stagiaires que nous accompagnons dans leur montée en compétences à travers des programmes structurés et encadrés par des experts.</p>
+    </div>
+    <div class="info-cards">
+      <div class="info-card">
+        <div class="info-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        </div>
+        <div>
+          <h4>Localisation</h4>
+          <p>Ngaoundéré, Région de l'Adamaoua, Cameroun</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </div>
+        <div>
+          <h4>Boîte Postale</h4>
+          <p>BP 1234, Ngaoundéré — contact@sygalin.cm</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">
+          <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+        </div>
+        <div>
+          <h4>Secteur d'activité</h4>
+          <p>Ingénierie informatique, Conseil, Solutions numériques</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mission">
+  <p class="section-tag">Notre raison d'être</p>
+  <h2 class="section-title">Nos Missions</h2>
+  <div class="section-line" style="background:var(--teal)"></div>
+  <div class="mission-grid">
+    <div class="mission-card">
+      <div class="mcard-num">01</div>
+      <h3 class="mcard-title">Innovation Technologique</h3>
+      <p class="mcard-text">Concevoir et déployer des solutions logicielles adaptées aux besoins spécifiques des entreprises et institutions de la région.</p>
+    </div>
+    <div class="mission-card">
+      <div class="mcard-num">02</div>
+      <h3 class="mcard-title">Formation & Encadrement</h3>
+      <p class="mcard-text">Accueillir et former la nouvelle génération de professionnels à travers des stages encadrés, évalués et certifiés.</p>
+    </div>
+    <div class="mission-card">
+      <div class="mcard-num">03</div>
+      <h3 class="mcard-title">Conseil & Accompagnement</h3>
+      <p class="mcard-text">Accompagner les organisations dans leur transformation numérique avec rigueur, expertise et engagement.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 SYGALIN SAS — Tous droits réservés</p>
+  <div class="footer-links">
+    <a href="#">Mentions légales</a>
+    <a href="#">Politique de confidentialité</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+</body>
+</html>

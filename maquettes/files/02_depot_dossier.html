@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>SYGALIN — Déposer votre dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0D2B45;--blue:#1565C0;--teal:#00897B;--accent:#F57C00;--light:#F0F4F8;--white:#fff;--gray:#546E7A;--border:#CFD8DC;}
+body{font-family:'DM Sans',sans-serif;background:var(--light);color:var(--navy);width:1440px;}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 60px;height:72px;background:rgba(13,43,69,0.97);position:sticky;top:0;z-index:100;}
+.nav-logo{display:flex;align-items:center;gap:12px;}
+.nav-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.nav-logo-icon span{color:#fff;font-family:'Sora',sans-serif;font-weight:800;font-size:14px;letter-spacing:1px;}
+.nav-brand{font-family:'Sora',sans-serif;font-weight:700;font-size:18px;color:#fff;}
+.nav-brand em{color:var(--teal);font-style:normal;}
+.nav-links{display:flex;gap:8px;}
+.nav-btn{padding:10px 22px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;}
+.btn-solid{background:var(--teal);border:1px solid var(--teal);color:#fff;}
+
+/* PAGE LAYOUT */
+.page-wrapper{min-height:calc(100vh - 72px);display:grid;grid-template-columns:1fr 1fr;align-items:stretch;}
+
+/* LEFT PANEL */
+.left-panel{background:linear-gradient(160deg,var(--navy),#1a3a5c 70%,#0D3B30);padding:80px 60px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
+.left-panel::after{content:'';position:absolute;width:500px;height:500px;background:var(--teal);opacity:.05;border-radius:50%;right:-200px;bottom:-200px;}
+.page-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:16px;}
+.page-title{font-family:'Sora',sans-serif;font-size:48px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:20px;}
+.page-title span{color:var(--teal);}
+.page-desc{font-size:15px;color:rgba(255,255,255,.6);line-height:1.8;max-width:400px;font-weight:300;}
+.step-list{margin-top:48px;display:flex;flex-direction:column;gap:20px;}
+.step{display:flex;gap:16px;align-items:flex-start;}
+.step-num{width:32px;height:32px;border-radius:50%;background:rgba(0,137,123,.2);border:1px solid var(--teal);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-num span{font-family:'Sora',sans-serif;font-size:12px;font-weight:700;color:var(--teal);}
+.step-info h4{font-size:14px;font-weight:600;color:#fff;margin-bottom:4px;}
+.step-info p{font-size:13px;color:rgba(255,255,255,.5);}
+
+/* RIGHT PANEL - FORM */
+.right-panel{background:var(--white);padding:60px 70px;display:flex;flex-direction:column;justify-content:center;}
+.form-header{margin-bottom:36px;}
+.form-header h2{font-family:'Sora',sans-serif;font-size:28px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+.form-header p{font-size:14px;color:var(--gray);}
+
+.form-group{margin-bottom:24px;}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:8px;letter-spacing:.3px;}
+.form-label .required{color:#E53935;margin-left:2px;}
+.form-input{width:100%;height:48px;border:1.5px solid var(--border);border-radius:10px;padding:0 16px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--navy);background:var(--light);outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--teal);background:#fff;}
+.form-input.active{border-color:var(--teal);background:#fff;}
+
+.file-upload{border:2px dashed var(--border);border-radius:10px;padding:20px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .2s;background:var(--light);}
+.file-upload:hover{border-color:var(--teal);background:#E0F2F1;}
+.file-icon{width:40px;height:40px;background:rgba(0,137,123,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.file-icon svg{width:20px;height:20px;fill:var(--teal);}
+.file-text h4{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:2px;}
+.file-text p{font-size:12px;color:var(--gray);}
+.file-badge{margin-left:auto;background:rgba(0,137,123,.1);color:var(--teal);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.5px;}
+
+/* filled state */
+.file-upload.filled{border-color:var(--teal);border-style:solid;background:#E0F2F1;}
+.file-upload.filled .file-badge{background:var(--teal);color:#fff;}
+
+.form-divider{height:1px;background:var(--border);margin:8px 0 24px;}
+
+.btn-submit{width:100%;height:52px;background:var(--teal);color:#fff;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;border:none;border-radius:12px;cursor:pointer;letter-spacing:.5px;transition:all .2s;margin-top:8px;}
+.btn-submit:hover{background:#00796B;transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,137,123,.3);}
+
+.form-note{margin-top:16px;text-align:center;font-size:12px;color:var(--gray);line-height:1.6;}
+.form-note a{color:var(--teal);text-decoration:none;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon"><span>SYG</span></div>
+    <span class="nav-brand">SYGALIN <em>SAS</em></span>
+  </div>
+  <div class="nav-links">
+    <a href="#" class="nav-btn btn-ghost">Demande de Stage</a>
+    <a href="#" class="nav-btn btn-solid">Se Connecter</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+
+  <!-- LEFT -->
+  <div class="left-panel">
+    <p class="page-eyebrow">Programme de Stage</p>
+    <h1 class="page-title">Déposez<br>votre <span>dossier</span></h1>
+    <p class="page-desc">Soumettez votre candidature en ligne. Notre équipe examinera votre dossier et vous recontactera rapidement.</p>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num"><span>1</span></div>
+        <div class="step-info"><h4>Remplissez le formulaire</h4><p>Entrez votre email et joignez vos documents</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num"><span>2</span></div>
+        <div class="step-info"><h4>Soumettez votre dossier</h4><p>Votre candidature est reçue instantanément</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num"><span>3</span></div>
+        <div class="step-info"><h4>Attendez la décision</h4><p>L'équipe RH analyse votre profil sous 5 jours</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT - FORM -->
+  <div class="right-panel">
+    <div class="form-header">
+      <h2>Formulaire de Candidature</h2>
+      <p>Tous les champs sont obligatoires. Formats acceptés : PDF uniquement.</p>
+    </div>
+
+    <form>
+      <div class="form-group">
+        <label class="form-label">Adresse Email <span class="required">*</span></label>
+        <input type="email" class="form-input active" placeholder="votre.email@example.com" value="marie.nguema@gmail.com">
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-group">
+        <label class="form-label">Lettre de Recommandation <span class="required">*</span></label>
+        <div class="file-upload filled">
+          <div class="file-icon"><svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg></div>
+          <div class="file-text"><h4>lettre_recommandation.pdf</h4><p>124 Ko — PDF</p></div>
+          <span class="file-badge">✓ Chargé</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Demande de Stage <span class="required">*</span></label>
+        <div class="file-upload">
+          <div class="file-icon"><svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg></div>
+          <div class="file-text"><h4>Cliquer pour sélectionner un fichier</h4><p>PDF uniquement · Max 5 Mo</p></div>
+          <span class="file-badge">PDF</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Curriculum Vitae (CV) <span class="required">*</span></label>
+        <div class="file-upload filled">
+          <div class="file-icon"><svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg></div>
+          <div class="file-text"><h4>cv_marie_nguema_2026.pdf</h4><p>245 Ko — PDF</p></div>
+          <span class="file-badge">✓ Chargé</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Certificat de Scolarité <span class="required">*</span></label>
+        <div class="file-upload">
+          <div class="file-icon"><svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg></div>
+          <div class="file-text"><h4>Cliquer pour sélectionner un fichier</h4><p>PDF uniquement · Max 5 Mo</p></div>
+          <span class="file-badge">PDF</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">Soumettre ma Candidature →</button>
+      <p class="form-note">En soumettant ce formulaire, vous acceptez notre <a href="#">politique de confidentialité</a>.<br>Si vous avez déjà soumis un dossier avec cet email, il sera mis à jour.</p>
+    </form>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,583 @@
+SYGALIN SAS
+Cahier de spécifications techniques
+
+
+Application web de gestion des stagiaires
+
+
+
+
+
+
+1. Description du projet
+
+1.1 Contexte
+SYGALIN SAS est une entreprise spécialisée dans le domaine des solutions informatiques et du numérique. Dans le cadre de l'accueil régulier de stagiaires, l'entreprise fait face à une gestion dispersée des dossiers : fichiers Excel éparpillés, courriels non tracés, suivis manuels fastidieux.
+Ce projet vise à centraliser et automatiser l'ensemble du cycle de vie d'un stagiaire au sein de SYGALIN, depuis le dépôt de candidature jusqu'à la délivrance de l'attestation de fin de stage.
+
+1.2 Objectifs
+Offrir un portail de candidature en ligne accessible aux visiteurs sans création de compte
+Centraliser la gestion des dossiers de candidature et le suivi des stagiaires
+Automatiser l'évaluation des stagiaires via des QCM en ligne
+Planifier les ateliers et évaluations dans un emploi du temps partagé
+Permettre l'upload, la validation et la signature numérique des rapports
+Générer automatiquement les attestations de stage au format PDF
+Notifier en temps réel tous les acteurs des événements importants
+
+1.3 Périmètre fonctionnel
+Entrée
+Dépôt de dossier PDF par un visiteur (candidature)
+
+Cœur
+Suivi complet du stagiaire : QCM, planning, notations, documents
+
+Sortie
+Attestation de stage signée numériquement, téléchargeable par le stagiaire
+
+2. Utilisateurs et rôles
+
+L'application SYGALIN distingue quatre acteurs aux responsabilités bien délimitées. Le tableau ci-dessous présente chaque rôle, sa description et ses actions disponibles.
+
+Rôle
+Description et actions
+Visiteur
+Toute personne souhaitant postuler à un stage dans l'entreprise sans disposer d'un compte.
+Consulter la page d'accueil de l'entreprise
+Soumettre un dossier de candidature (PDF obligatoire)
+Recevoir une confirmation par email après soumission
+Mettre à jour son dossier si l'email existe déjà en base
+Stagiaire
+Candidat retenu pour un stage. Son compte est créé automatiquement par l'administrateur lors de l'acceptation de sa candidature.
+Se connecter via JWT (email + mot de passe modifiable)
+Consulter l'emploi du temps hebdomadaire
+Passer les QCM dans la fenêtre d'accès définie
+Voir ses résultats, corrections et note générale
+Uploader son rapport final en PDF
+Télécharger son attestation de stage (si rapport validé)
+Consulter et modifier son profil
+Recevoir des notifications in-app
+Encadreur
+Responsable du suivi pédagogique d'un ou plusieurs stagiaires. Son compte est créé par l'administrateur.
+Se connecter et gérer son profil
+Modifier et mettre à jour l'emploi du temps
+Créer des QCM (questions, choix, bonne réponse, plage horaire)
+Consulter les résultats QCM de ses stagiaires
+Valider ou rejeter les rapports soumis
+Signer numériquement les documents reçus
+Remplir les fiches de notation (technique, assiduité, comportement, travail d'équipe)
+Recevoir des notifications in-app
+Administrateur
+Gestionnaire principal du système. Accès complet à toutes les fonctionnalités de l'application.
+Consulter et gérer toutes les candidatures (accepter / refuser)
+Créer automatiquement les comptes stagiaires et encadreurs
+Assigner un encadreur et un thème à un stagiaire
+Gérer l'emploi du temps (création, modification, suppression)
+Créer et gérer des QCM
+Valider les rapports et générer les attestations de stage
+Signer numériquement les documents
+Remplir les fiches de notation
+Consulter le tableau de bord (KPIs, listes, statuts)
+Gérer les notifications de tous les utilisateurs
+
+3. Diagramme de cas d'utilisation
+
+Le diagramme de cas d'utilisation ci-dessous représente l'ensemble des interactions entre les quatre acteurs du système et les fonctionnalités de l'application. Les relations «include» indiquent des comportements obligatoires déclenchés automatiquement, tandis que les relations «extend» représentent des comportements conditionnels.
+
+3.1 Relations clés
+Relation
+Entre
+Signification
+«include»
+Soumettre dossier → Confirmation email
+La confirmation est systématiquement envoyée à chaque soumission
+«include»
+Passer QCM → Voir résultats
+Les résultats sont toujours calculés et affichés après soumission
+«include»
+Accepter candidature → Créer compte
+L'acceptation génère automatiquement le compte utilisateur
+«extend»
+Upload rapport → Télécharger attestation
+L'attestation n'est disponible que si le rapport est validé
+Partagé
+Encadreur ↔ Administrateur
+Emploi du temps, QCM, signature, fiche de notation : accès commun
+
+3.2 Récapitulatif des cas d'utilisation par acteur
+Acteur
+Cas d'utilisation
+Visiteur
+Soumettre dossier, Recevoir confirmation email
+Stagiaire
+Se connecter, Consulter planning, Passer QCM, Voir résultats, Uploader rapport, Télécharger attestation, Voir profil, Recevoir notifications, Consulter fiche notation
+Encadreur
+Se connecter, Modifier planning, Créer QCM, Voir résultats stagiaires, Valider rapport, Signer document, Remplir fiche notation, Recevoir notifications
+Admin
+Gérer candidatures, Créer comptes, Gérer planning, Créer QCM, Valider rapport, Générer attestation, Signer document, Remplir fiche notation, Tableau de bord
+
+Note : Le diagramme UML complet (notation standard avec ellipses et acteurs) est disponible en annexe ou exportable depuis l'outil de modélisation.
+
+4. Diagramme de classes
+
+Le modèle de données de l'application SYGALIN est organisé en 9 applications Django indépendantes. Le tableau ci-dessous présente chaque classe, ses attributs principaux et ses méthodes métier.
+
+4.1 Relations entre classes
+Classe source
+Classe cible
+Type de relation
+ProfilStagiaire
+User
+OneToOne — un compte par stagiaire
+ProfilEncadreur
+User
+OneToOne — un compte par encadreur
+ProfilStagiaire
+Candidature
+OneToOne — lien avec le dossier d'origine
+ProfilStagiaire
+ProfilEncadreur
+ForeignKey — un encadreur peut avoir N stagiaires
+Questionnaire
+ProfilEncadreur
+ForeignKey — un encadreur crée N questionnaires
+Question
+Questionnaire
+ForeignKey — un QCM contient N questions
+SoumissionQCM
+Stagiaire + QCM
+unique_together — une soumission par stagiaire/QCM
+Document
+ProfilStagiaire
+ForeignKey — un stagiaire peut avoir N documents
+Attestation
+Document + Stagiaire
+OneToOne — une attestation par document validé
+Notification
+User
+ForeignKey — un utilisateur peut avoir N notifications
+
+4.2 Classes et attributs
+Classe
+Attributs principaux
+Méthodes métier
+User
+— id: UUID
+— email: EmailField (unique)
+— nom: CharField
+— prenom: CharField
+— role: ADMIN | ENCADREUR | STAGIAIRE
+— telephone: CharField
+— photo: ImageField
+— is_active: BooleanField
+— date_joined: DateTimeField
++ full_name() → str
++ is_admin() → bool
++ is_encadreur() → bool
++ is_stagiaire() → bool
+Candidature
+— id: AutoField
+— nom / prenom: CharField
+— email: EmailField (unique)
+— telephone: CharField
+— specialite: CharField
+— niveau: CharField
+— lettre_recommandation: FileField (PDF)
+— demande_stage: FileField (PDF)
+— cv: FileField (PDF)
+— certificat_scolarite: FileField (PDF)
+— statut: EN_ATTENTE | ACCEPTE | REFUSE
+— date_soumission: DateTimeField
+— date_modification: DateTimeField
+—
+ProfilStagiaire
+— user: OneToOne(User)
+— candidature: OneToOne(Candidature)
+— encadreur: FK(ProfilEncadreur)
+— niveau: CharField
+— filiere: CharField
+— theme: CharField
+— date_debut / date_fin: DateField
+— statut: ACTIF | TERMINE | EN_ATTENTE
+—
+ProfilEncadreur
+— user: OneToOne(User)
+— fonction: CharField
+— est_libre: BooleanField
+—
+Evenement (Planning)
+— id: AutoField
+— titre: CharField
+— type: ATELIER | EVALUATION | PAUSE | FERIE
+— date: DateField
+— heure_debut / heure_fin: TimeField
+— stagiaire: FK(ProfilStagiaire)
+— encadreur: FK(ProfilEncadreur)
+— cree_par: FK(User)
+—
+Questionnaire (QCM)
+— id: AutoField
+— titre: CharField
+— encadreur: FK(ProfilEncadreur)
+— date: DateField
+— heure_debut / heure_fin: TimeField
+—
+Question
+— questionnaire: FK(Questionnaire)
+— enonce: TextField
+— ordre: PositiveIntegerField
+—
+ChoixReponse
+— question: FK(Question)
+— texte: CharField
+— est_correct: BooleanField
+—
+SoumissionQCM
+— stagiaire: FK(ProfilStagiaire)
+— questionnaire: FK(Questionnaire)
+— note: FloatField (auto-calculée)
+— date_soumission: DateTimeField
++ calculer_note() → float
+FicheNotation
+— stagiaire: FK(ProfilStagiaire)
+— evalue_par: FK(User)
+— note_technique: Float (0-20)
+— assiduite: Float (0-20)
+— comportement: Float (0-20)
+— travail_equipe: Float (0-20)
+— commentaire: TextField
+— note_finale: Float (auto)
++ calculer_note_finale() → float
++ save() — recalcul automatique
+Document
+— stagiaire: FK(ProfilStagiaire)
+— titre: CharField
+— fichier: FileField (PDF)
+— statut: EN_ATTENTE | VALIDE | REJETE
+— commentaire_encadreur: TextField
+— valide_par: FK(User)
+— date_upload / date_validation: DateTimeField
+—
+Attestation
+— stagiaire: OneToOne(ProfilStagiaire)
+— document: OneToOne(Document)
+— fichier_pdf: FileField
+— statut: EN_ATTENTE | SIGNEE
+— generee_par: FK(User)
+— date_generation / date_signature: DateTimeField
+—
+Notification
+— destinataire: FK(User)
+— type: [8 types définis]
+— titre: CharField
+— message: TextField
+— lu: BooleanField
+— date_creation: DateTimeField
+—
+
+
+
+
+5. Technologies utilisées
+
+Le projet repose sur une architecture découplée : un frontend React.js communique avec un backend Django via une API REST sécurisée par JWT. Toutes les technologies choisies sont open-source, largement maintenues et adaptées à un projet de gestion d'entreprise.
+
+Couche
+Technologie
+Rôle
+Frontend
+React.js 18
+Interface utilisateur — SPA, composants réutilisables, routing côté client
+Backend
+Django 4.2 + DRF
+API REST — logique métier, sérialisation, permissions, viewsets
+Authentification
+JWT (SimpleJWT)
+Tokens access/refresh — sécurisation de toutes les routes protégées
+Base de données
+PostgreSQL (prod) / SQLite (dev)
+Stockage relationnel — migrations Django, ORM natif
+Notifications temps réel
+Django Channels + WebSocket
+Notifications in-app sans rechargement de page
+Email
+Django Email Framework
+Envoi de confirmations, identifiants et alertes par email
+Génération PDF
+ReportLab
+Génération des attestations de stage au format PDF
+Signature numérique
+Service externe (ex. DocuSign API)
+Intégration d'un système tiers de signature électronique
+Upload fichiers
+Django FileField + Stockage local
+Gestion des PDFs uploadés — validation type/taille, organisation par dossier
+Sécurité CORS
+django-cors-headers
+Autorisation des requêtes cross-origin depuis le frontend React
+Variables d'env.
+python-decouple
+Isolation des secrets et configurations par environnement
+Connecteur PostgreSQL
+psycopg2-binary
+Driver Python pour la connexion à PostgreSQL
+
+5.1 Architecture des applications Django
+App Django
+Responsabilité
+core
+Permissions (IsAdmin, IsEncadreur...), mixins, validators PDF
+users
+Modèle User personnalisé, rôles, JWT, création de comptes
+candidatures
+Dépôt dossier visiteur, anti-doublon email, statut candidature
+stagiaires
+Profils stagiaires et encadreurs, assignation, périodes de stage
+planning
+Emploi du temps, ateliers, évaluations, jours fériés
+qcm
+QCM, questions, choix, soumissions, calcul automatique de note
+notations
+Fiche de notation, critères, calcul note finale automatique
+documents
+Upload rapport PDF, validation/rejet, signature numérique
+attestations
+Génération PDF attestation, signature, téléchargement stagiaire
+notifications
+Notifications in-app stockées en base, 8 types d'événements
+
+6. Formulaires et champs de saisie
+
+Cette section recense l'ensemble des formulaires présents dans l'application, avec leurs champs, types, caractère obligatoire et contraintes de validation applicables.
+
+Champ
+Type
+Requis
+Contrainte
+Formulaire de candidature (Visiteur)
+Nom
+text
+Oui
+Max 100 caractères
+Prénom
+text
+Oui
+Max 100 caractères
+Email
+email
+Oui
+Unique — mise à jour si email existant
+Téléphone
+tel
+Oui
+Max 20 caractères
+Spécialité
+text
+Oui
+Max 150 caractères
+Niveau
+text
+Oui
+Ex. : Licence 3, Master 1
+Lettre de recommandation
+file (PDF)
+Oui
+PDF uniquement, max 10 Mo
+Demande de stage
+file (PDF)
+Oui
+PDF uniquement, max 10 Mo
+CV
+file (PDF)
+Oui
+PDF uniquement, max 10 Mo
+Certificat de scolarité
+file (PDF)
+Oui
+PDF uniquement, max 10 Mo
+Connexion (tous rôles)
+Email
+email
+Oui
+Doit exister en base
+Mot de passe
+password
+Oui
+Modifiable par l'utilisateur
+Création compte stagiaire (Admin)
+Nom et prénom
+text
+Oui
+Pré-rempli depuis la candidature
+Niveau
+text
+Oui
+
+Filière
+text
+Oui
+
+Email
+email
+Oui
+Devient l'identifiant de connexion
+Contact
+tel
+Oui
+
+Encadreur
+select
+Non
+Choix parmi les encadreurs actifs
+Thème de stage
+text
+Non
+Attribuable après création
+Date début / fin
+date
+Non
+Format YYYY-MM-DD
+Création compte encadreur (Admin)
+Nom et prénom
+text
+Oui
+
+Fonction
+text
+Oui
+Ex. : Ingénieur, Chef de projet
+Email
+email
+Oui
+Devient l'identifiant de connexion
+Contact
+tel
+Oui
+
+Création QCM (Encadreur / Admin)
+Titre du QCM
+text
+Oui
+Max 200 caractères
+Description
+textarea
+Non
+
+Date
+date
+Oui
+
+Heure de début
+time
+Oui
+Fenêtre d'accès stagiaire
+Heure de fin
+time
+Oui
+Fenêtre de fermeture
+Énoncé de chaque question
+textarea
+Oui
+Autant de questions que souhaité
+Choix A / B / C / D
+text
+Oui
+4 choix par question minimum
+Bonne réponse
+radio
+Oui
+Une seule bonne réponse par question
+Upload rapport (Stagiaire)
+Titre du rapport
+text
+Oui
+Max 200 caractères
+Fichier rapport
+file (PDF)
+Oui
+PDF uniquement, max 10 Mo
+Fiche de notation (Encadreur / Admin)
+Note technique
+number (0-20)
+Oui
+Entre 0 et 20
+Assiduité
+number (0-20)
+Oui
+Entre 0 et 20
+Comportement
+number (0-20)
+Oui
+Entre 0 et 20
+Travail en équipe
+number (0-20)
+Oui
+Entre 0 et 20
+Commentaire
+textarea
+Non
+Libre
+Note finale
+auto
+—
+Calculée automatiquement (moyenne des 4)
+Emploi du temps (Encadreur / Admin)
+Titre événement
+text
+Oui
+Max 200 caractères
+Type
+select
+Oui
+ATELIER | EVALUATION | PAUSE | FERIE
+Date
+date
+Oui
+
+Heure début / fin
+time
+Oui
+
+Stagiaire(s)
+select
+Non
+Global ou ciblé sur un stagiaire
+Description
+textarea
+Non
+
+
+7. Règles métier importantes
+
+#
+Règle
+Détail
+R1
+Anti-doublon candidature
+Si un visiteur soumet un dossier avec un email déjà existant en base, les anciens fichiers sont remplacés par les nouveaux sans changer l'identifiant de la candidature.
+R2
+Compte créé à l'acceptation
+Lorsque l'admin accepte une candidature, un compte stagiaire est automatiquement généré avec l'email comme identifiant et un mot de passe initial envoyé par email.
+R3
+Accès QCM contrôlé par plage horaire
+Un stagiaire ne peut accéder à un QCM qu'entre l'heure de début et l'heure de fin définies par l'encadreur. En dehors de cette fenêtre, le QCM est inaccessible.
+R4
+Note QCM calculée automatiquement
+À la soumission d'un QCM, le système calcule la note en comparant les réponses choisies avec les bonnes réponses. La note est stockée et non modifiable manuellement.
+R5
+Soumission unique par QCM
+Un stagiaire ne peut soumettre qu'une seule fois un questionnaire donné (contrainte unique_together en base de données).
+R6
+Note finale automatique
+La note finale de la fiche de notation est la moyenne arithmétique des 4 critères. Elle est recalculée à chaque sauvegarde via la méthode save() du modèle.
+R7
+Attestation conditionnelle
+Une attestation ne peut être générée que si le stagiaire a uploadé son rapport ET si ce rapport a été validé par l'encadreur. Toute tentative sans ces conditions échoue.
+R8
+Isolation des données stagiaire
+Un stagiaire ne peut voir que ses propres données (ses documents, ses QCM, ses notes). La permission IsOwnerOrAdmin garantit ce cloisonnement.
+R9
+Vue encadreur limitée
+Un encadreur n'accède qu'aux données de ses propres stagiaires. La permission correspondante filtre automatiquement les querysets.
+R10
+Tous les fichiers en PDF
+Tout document uploadé (candidature, rapport) est validé côté backend pour être un fichier PDF de moins de 10 Mo. Tout autre format est rejeté.

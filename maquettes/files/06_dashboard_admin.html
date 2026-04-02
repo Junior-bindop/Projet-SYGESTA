@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=1440">
+<title>SYGALIN — Dashboard Administrateur</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0D2B45;--teal:#00897B;--blue:#1565C0;--accent:#F57C00;--purple:#6A1B9A;--red:#C62828;--light:#F0F4F8;--white:#fff;--gray:#546E7A;--border:#CFD8DC;--sidebar:230px;}
+body{font-family:'DM Sans',sans-serif;background:var(--light);color:var(--navy);width:1440px;min-height:900px;display:flex;}
+
+aside{width:var(--sidebar);background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-icon span{color:#fff;font-family:'Sora',sans-serif;font-weight:800;font-size:12px;}
+.logo-name{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:#fff;}
+.logo-name em{color:var(--teal);font-style:normal;}
+.sidebar-user{padding:20px;border-bottom:1px solid rgba(255,255,255,.08);}
+.user-avatar{width:52px;height:52px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+.user-avatar span{color:#fff;font-family:'Sora',sans-serif;font-weight:700;font-size:18px;}
+.user-name{font-size:14px;font-weight:600;color:#fff;}
+.user-role{font-size:11px;color:#90CAF9;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:2px;}
+nav.sidebar-nav{flex:1;padding:16px 0;overflow-y:auto;}
+.nav-section{padding:8px 20px 4px;font-size:10px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;transition:all .2s;position:relative;}
+.nav-item:hover{background:rgba(255,255,255,.05);}
+.nav-item.active{background:rgba(21,101,192,.25);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);border-radius:0 2px 2px 0;}
+.nav-item svg{width:18px;height:18px;fill:rgba(255,255,255,.4);flex-shrink:0;}
+.nav-item.active svg{fill:#90CAF9;}
+.nav-item span{font-size:14px;color:rgba(255,255,255,.6);}
+.nav-item.active span{color:#fff;font-weight:500;}
+.nav-logout{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);}
+.logout-btn{display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px 0;}
+.logout-btn svg{width:18px;height:18px;fill:rgba(255,255,255,.3);}
+.logout-btn span{font-size:14px;color:rgba(255,255,255,.4);}
+
+.main-content{margin-left:var(--sidebar);flex:1;}
+.topbar{height:64px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;color:var(--navy);}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.notif-btn{position:relative;width:40px;height:40px;background:var(--light);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.notif-btn svg{width:20px;height:20px;fill:var(--gray);}
+.notif-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:#E53935;border-radius:50%;border:2px solid var(--white);}
+.topbar-date{font-size:13px;color:var(--gray);}
+.content{padding:28px 32px;}
+.section-header{margin-bottom:24px;}
+.section-header h2{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--navy);}
+.section-header p{font-size:13px;color:var(--gray);margin-top:4px;}
+
+/* KPI CARDS */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px;}
+.kpi-card{background:var(--white);border-radius:14px;padding:22px 24px;border:1px solid var(--border);display:flex;align-items:center;gap:16px;}
+.kpi-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.kpi-icon.teal{background:#E0F2F1;}
+.kpi-icon.teal svg{fill:var(--teal);}
+.kpi-icon.blue{background:#E3F2FD;}
+.kpi-icon.blue svg{fill:var(--blue);}
+.kpi-icon.orange{background:#FFF3E0;}
+.kpi-icon.orange svg{fill:var(--accent);}
+.kpi-icon.purple{background:#F3E5F5;}
+.kpi-icon.purple svg{fill:var(--purple);}
+.kpi-icon svg{width:26px;height:26px;}
+.kpi-info{}
+.kpi-val{font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--navy);}
+.kpi-label{font-size:12px;color:var(--gray);margin-top:2px;}
+
+/* TABLES */
+.table-wrap{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;margin-bottom:32px;}
+.table-header{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.table-header h3{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:var(--navy);}
+.btn-add{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;}
+.btn-add svg{width:16px;height:16px;fill:#fff;}
+table{width:100%;border-collapse:collapse;}
+thead{background:#F8FAFB;}
+th{padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--gray);letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border);}
+td{padding:13px 16px;font-size:13px;color:var(--navy);border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+.status-badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600;}
+.s-encours{background:#E0F2F1;color:var(--teal);}
+.s-termine{background:#E3F2FD;color:var(--blue);}
+.s-attente{background:#FFF3E0;color:var(--accent);}
+.s-libre{background:#E0F2F1;color:var(--teal);}
+.s-occupe{background:#FCE4EC;color:#C62828;}
+.action-btns{display:flex;gap:6px;}
+.btn-edit{width:30px;height:30px;background:#E3F2FD;border:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.btn-edit svg{width:14px;height:14px;fill:var(--blue);}
+.btn-del{width:30px;height:30px;background:#FFEBEE;border:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.btn-del svg{width:14px;height:14px;fill:var(--red);}
+
+/* ADD FORM */
+.add-form{background:var(--light);border-radius:12px;padding:22px 20px;margin:0 16px 16px;border:1.5px dashed var(--border);}
+.add-form h4{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px;}
+.form-row{display:flex;gap:12px;flex-wrap:wrap;}
+.form-group{flex:1;min-width:140px;}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--gray);margin-bottom:6px;letter-spacing:.3px;text-transform:uppercase;}
+.form-input{width:100%;height:42px;border:1.5px solid var(--border);border-radius:8px;padding:0 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--navy);background:var(--white);outline:none;}
+.form-input:focus{border-color:var(--blue);}
+.form-input.select{appearance:none;cursor:pointer;}
+.btn-enreg{height:42px;background:var(--blue);color:#fff;border:none;padding:0 20px;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;align-self:flex-end;margin-top:22px;}
+
+/* INBOX CANDIDATURES */
+.candidature-list{display:flex;flex-direction:column;gap:0;}
+.cand-row{display:flex;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid var(--border);}
+.cand-row:last-child{border-bottom:none;}
+.cand-avatar{width:40px;height:40px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cand-avatar span{color:#fff;font-family:'Sora',sans-serif;font-weight:700;font-size:14px;}
+.cand-info{flex:1;}
+.cand-email{font-size:13px;font-weight:600;color:var(--navy);}
+.cand-date{font-size:11px;color:var(--gray);}
+.cand-docs{display:flex;gap:6px;flex:1;}
+.doc-chip{background:#E3F2FD;color:var(--blue);font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;}
+.cand-actions{display:flex;gap:8px;}
+.btn-accept{background:#E0F2F1;color:var(--teal);border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
+.btn-reject{background:#FFEBEE;color:var(--red);border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
+.btn-view{background:var(--light);color:var(--gray);border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
+
+/* PROFIL ADMIN */
+.profil-card{background:var(--white);border-radius:16px;padding:36px;border:1px solid var(--border);max-width:520px;}
+.profil-header{display:flex;align-items:center;gap:24px;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.profil-avatar-wrap{position:relative;}
+.profil-avatar{width:80px;height:80px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.profil-avatar span{color:#fff;font-family:'Sora',sans-serif;font-weight:800;font-size:26px;}
+.avatar-edit{position:absolute;bottom:0;right:0;width:26px;height:26px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--white);}
+.avatar-edit svg{width:12px;height:12px;fill:#fff;}
+.profil-name h3{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;color:var(--navy);}
+.role-tag{display:inline-block;background:rgba(21,101,192,.1);color:var(--blue);font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;margin-top:6px;}
+.profil-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.field-group{display:flex;flex-direction:column;gap:6px;}
+.field-label{font-size:11px;font-weight:600;color:var(--gray);letter-spacing:.5px;text-transform:uppercase;}
+.field-value{font-size:13px;color:var(--navy);padding:9px 12px;background:var(--light);border-radius:8px;border:1.5px solid var(--border);}
+</style>
+</head>
+<body>
+<aside>
+  <div class="sidebar-logo">
+    <div class="logo-icon"><span>SYG</span></div>
+    <span class="logo-name">SYGALIN <em>SAS</em></span>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar"><span>A</span></div>
+    <div class="user-name">Admin SYGALIN</div>
+    <div class="user-role">Administrateur</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Gestion</div>
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      <span>Stagiaires</span>
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+      <span>Encadreurs</span>
+    </div>
+    <div class="nav-section">Application</div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+      <span>Emploi de temps</span>
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+      <span>Évaluations</span>
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>
+      <span>Documents</span>
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-1 3l-7 4.5L5 7V6l7 4.5L19 6v1z"/></svg>
+      <span>Candidatures</span>
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+      <span>Profil</span>
+    </div>
+  </nav>
+  <div class="nav-logout">
+    <div class="logout-btn">
+      <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+      <span>Déconnexion</span>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <div class="topbar">
+    <span class="topbar-title">Gestion des Stagiaires</span>
+    <div class="topbar-right">
+      <div class="notif-btn"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><div class="notif-dot"></div></div>
+      <span class="topbar-date">Mercredi 25 Mars 2026</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- KPI DASHBOARD -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon teal"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+        <div class="kpi-info"><div class="kpi-val">12</div><div class="kpi-label">Stagiaires actifs</div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></div>
+        <div class="kpi-info"><div class="kpi-val">4</div><div class="kpi-label">Encadreurs</div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+        <div class="kpi-info"><div class="kpi-val">7</div><div class="kpi-label">Candidatures reçues</div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon purple"><svg viewBox="0 0 24 24"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg></div>
+        <div class="kpi-info"><div class="kpi-val">3</div><div class="kpi-label">Évaluations ce mois</div></div>
+      </div>
+    </div>
+
+    <!-- STAGIAIRES TABLE -->
+    <div class="section-header">
+      <h2>Liste des Stagiaires</h2>
+    </div>
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3>Stagiaires enregistrés (12)</h3>
+      </div>
+      <table>
+        <thead><tr><th>Nom & Prénom</th><th>Niveau</th><th>Filière</th><th>Thème de stage</th><th>Contact</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Marie Nguema</strong></td>
+            <td>Master 1</td>
+            <td>Génie Logiciel</td>
+            <td>Gestion stagiaires en ligne</td>
+            <td>677 00 11 22</td>
+            <td><span class="status-badge s-encours">En cours</span></td>
+            <td><div class="action-btns"><button class="btn-edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button><button class="btn-del"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></td>
+          </tr>
+          <tr>
+            <td><strong>Jean Kana</strong></td>
+            <td>Licence 3</td>
+            <td>Informatique</td>
+            <td>App mobile e-commerce</td>
+            <td>699 33 44 55</td>
+            <td><span class="status-badge s-encours">En cours</span></td>
+            <td><div class="action-btns"><button class="btn-edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button><button class="btn-del"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></td>
+          </tr>
+          <tr>
+            <td><strong>Sophie Bello</strong></td>
+            <td>Master 2</td>
+            <td>Réseaux & Télécoms</td>
+            <td>Sécurité réseau LAN</td>
+            <td>677 55 66 77</td>
+            <td><span class="status-badge s-attente">En attente</span></td>
+            <td><div class="action-btns"><button class="btn-edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button><button class="btn-del"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></td>
+          </tr>
+          <tr>
+            <td><strong>Alain Fouda</strong></td>
+            <td>Licence 3</td>
+            <td>Génie Logiciel</td>
+            <td>Système de facturation</td>
+            <td>655 88 99 00</td>
+            <td><span class="status-badge s-termine">Terminé</span></td>
+            <td><div class="action-btns"><button class="btn-edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button><button class="btn-del"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- FORM ADD STAGIAIRE -->
+      <div class="add-form">
+        <h4>+ Enregistrer un nouveau stagiaire</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nom & Prénom</label>
+            <input class="form-input" type="text" placeholder="Ex: Claire Ekoa">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Niveau</label>
+            <select class="form-input select">
+              <option>Licence 1</option><option>Licence 2</option><option>Licence 3</option><option selected>Master 1</option><option>Master 2</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Filière</label>
+            <input class="form-input" type="text" placeholder="Ex: Génie Logiciel">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" placeholder="email@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact</label>
+            <input class="form-input" type="tel" placeholder="6XX XX XX XX">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Encadreur</label>
+            <select class="form-input select">
+              <option>Paul Mbida</option><option>Alice Ngo</option><option>Robert Tchoupo</option>
+            </select>
+          </div>
+          <button class="btn-enreg">Créer le compte</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENCADREURS TABLE -->
+    <div class="section-header"><h2>Liste des Encadreurs</h2></div>
+    <div class="table-wrap">
+      <div class="table-header"><h3>Encadreurs (4)</h3></div>
+      <table>
+        <thead><tr><th>Nom & Prénom</th><th>Fonction</th><th>Contact</th><th>Statut</th><th>Stagiaires</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Paul Mbida</strong></td><td>Ingénieur logiciel</td><td>677 12 34 56</td><td><span class="status-badge s-occupe">Occupé</span></td><td>3</td><td><div class="action-btns"><button class="btn-edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button><button class="btn-del"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></td></tr>
+          <tr><td><strong>Alice Ngo</strong></td><td>Chef de projet</td><td>699 65 43 21</td><td><span class="status-badge s-libre">Libre</span></td><td>0</td><td><div class="action-btns"><button class="btn-edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button><button class="btn-del"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></td></tr>
+          <tr><td><strong>Robert Tchoupo</strong></td><td>Administrateur réseau</td><td>655 11 22 33</td><td><span class="status-badge s-occupe">Occupé</span></td><td>2</td><td><div class="action-btns"><button class="btn-edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button><button class="btn-del"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></td></tr>
+        </tbody>
+      </table>
+      <div class="add-form">
+        <h4>+ Enregistrer un nouvel encadreur</h4>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nom & Prénom</label><input class="form-input" type="text" placeholder="Ex: Camille Djoui"></div>
+          <div class="form-group"><label class="form-label">Fonction</label><input class="form-input" type="text" placeholder="Ex: Ingénieur data"></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="email@sygalin.cm"></div>
+          <div class="form-group"><label class="form-label">Contact</label><input class="form-input" type="tel" placeholder="6XX XX XX XX"></div>
+          <button class="btn-enreg">Créer le compte</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANDIDATURES -->
+    <div class="section-header"><h2>Candidatures reçues</h2><p>Dossiers soumis par les visiteurs — en attente de traitement</p></div>
+    <div class="table-wrap">
+      <div class="table-header"><h3>Candidatures (7 nouvelles)</h3></div>
+      <div class="candidature-list">
+        <div class="cand-row">
+          <div class="cand-avatar"><span>C</span></div>
+          <div class="cand-info"><div class="cand-email">claire.ekoa@gmail.com</div><div class="cand-date">Soumis le 24 Mars 2026</div></div>
+          <div class="cand-docs"><span class="doc-chip">CV</span><span class="doc-chip">Lettre rec.</span><span class="doc-chip">Demande</span><span class="doc-chip">Cert. scol.</span></div>
+          <div class="cand-actions"><button class="btn-view">Voir docs</button><button class="btn-accept">✓ Retenir</button><button class="btn-reject">✗ Rejeter</button></div>
+        </div>
+        <div class="cand-row">
+          <div class="cand-avatar" style="background:linear-gradient(135deg,#F57C00,#E65100)"><span>H</span></div>
+          <div class="cand-info"><div class="cand-email">herve.manga@yahoo.fr</div><div class="cand-date">Soumis le 23 Mars 2026</div></div>
+          <div class="cand-docs"><span class="doc-chip">CV</span><span class="doc-chip">Lettre rec.</span><span class="doc-chip">Demande</span><span class="doc-chip">Cert. scol.</span></div>
+          <div class="cand-actions"><button class="btn-view">Voir docs</button><button class="btn-accept">✓ Retenir</button><button class="btn-reject">✗ Rejeter</button></div>
+        </div>
+        <div class="cand-row">
+          <div class="cand-avatar" style="background:linear-gradient(135deg,var(--purple),#4A148C)"><span>L</span></div>
+          <div class="cand-info"><div class="cand-email">laure.ndjidda@gmail.com</div><div class="cand-date">Soumis le 22 Mars 2026</div></div>
+          <div class="cand-docs"><span class="doc-chip">CV</span><span class="doc-chip">Lettre rec.</span><span class="doc-chip">Demande</span><span class="doc-chip">Cert. scol.</span></div>
+          <div class="cand-actions"><button class="btn-view">Voir docs</button><button class="btn-accept">✓ Retenir</button><button class="btn-reject">✗ Rejeter</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFIL ADMIN -->
+    <div class="section-header"><h2>Mon Profil</h2></div>
+    <div class="profil-card">
+      <div class="profil-header">
+        <div class="profil-avatar-wrap">
+          <div class="profil-avatar"><span>A</span></div>
+          <div class="avatar-edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></div>
+        </div>
+        <div class="profil-name">
+          <h3>Admin SYGALIN</h3>
+          <span class="role-tag">ADMINISTRATEUR</span>
+        </div>
+      </div>
+      <div class="profil-fields">
+        <div class="field-group"><div class="field-label">Nom complet</div><div class="field-value">Admin SYGALIN</div></div>
+        <div class="field-group"><div class="field-label">Email</div><div class="field-value">admin@sygalin.cm</div></div>
+        <div class="field-group"><div class="field-label">Fonction</div><div class="field-value">Administrateur système</div></div>
+        <div class="field-group"><div class="field-label">Accès</div><div class="field-value">Complet</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

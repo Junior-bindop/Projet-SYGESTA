@@ -1,0 +1,455 @@
+SYGALIN SAS
+Application de gestion des stagiaires
+
+
+Product Requirements Document
+
+
+
+
+Participants : 
+
+BINDOP JUNIOR 
+NOUAIMAH BACHIROU
+SAKINATOU YAYA
+ 
+
+1. Objectif du projet
+
+
+1.1 Problème à résoudre
+SYGALIN SAS accueille régulièrement des stagiaires dans le cadre de ses activités. Aujourd'hui, la gestion de ces stagiaires repose sur des outils non intégrés : fichiers Excel éparpillés entre les services RH et les encadreurs, courriels non tracés pour la transmission des dossiers, et rappels de réunions gérés verbalement.
+Cette dispersion génère plusieurs problèmes concrets et mesurables au quotidien :
+Perte de temps importante pour les administrateurs RH dans la recherche et la mise à jour des dossiers de candidature.
+Risque élevé d'erreurs lors de la saisie manuelle des notes et de la génération des attestations.
+Absence de traçabilité claire des décisions prises sur les candidatures et les évaluations.
+Manque de visibilité pour les stagiaires sur leur progression, leur emploi du temps et leurs documents.
+Impossibilité pour les encadreurs de centraliser le suivi pédagogique de leurs stagiaires en un seul endroit.
+Délais importants dans la délivrance des attestations de stage, pénalisant les stagiaires dans leurs démarches académiques.
+
+1.2 But de l'application
+L'objectif de cette application est de centraliser et d'automatiser l'intégralité du cycle de vie d'un stagiaire au sein de SYGALIN, depuis le dépôt initial de candidature jusqu'à la remise de l'attestation de fin de stage signée numériquement.
+L'application doit permettre à chaque acteur de disposer d'un espace dédié, sécurisé et adapté à son rôle, sans friction ni chevauchement de responsabilités. Elle doit également réduire de façon significative les tâches administratives répétitives, en les remplaçant par des automatisations fiables et auditables.
+
+Vision
+Offrir à SYGALIN une plateforme numérique unique, moderne et sécurisée pour piloter l'ensemble du programme de stages — de la candidature à l'attestation — en réduisant les délais, les erreurs et la charge administrative.
+
+Mission
+Automatiser, tracer et fluidifier chaque étape du parcours stagiaire : réception des dossiers, sélection, évaluation, suivi pédagogique, validation des rapports et délivrance des attestations.
+ 
+
+Prompt soumis à Claude AI
+
+Tu es un expert en product Management, dans un document word, rédige le PRD de l’application avec les parties suivantes :
+•  l’objectif du projet qui contiendra le problème à résoudre et le but de l’application
+•  les utilisateurs ciblés
+•  les fonctionnalités principales
+•  les contraintes et exigences techniques, légales ou matérielles (plateformes, langages), les critères de succès et KPI (comment mesurer que les fonctionnalités sont efficaces ?)
+2. Utilisateurs ciblés
+
+L'application est conçue pour quatre profils d'utilisateurs distincts, chacun ayant des besoins, des droits d'accès et des parcours spécifiques au sein du système.
+
+Rôle
+Description
+Besoins clés
+Frustrations
+Visiteur
+Tout candidat externe souhaitant postuler à un stage chez SYGALIN, sans compte préalable.
+Soumettre un dossier complet de candidature en ligne (PDF).
+Recevoir une confirmation par email à chaque soumission.
+Mettre à jour son dossier sans créer de doublon (contrôle par email).
+Devoir envoyer son dossier par email sans confirmation de réception.
+Ne pas savoir si son dossier a bien été pris en compte.
+Stagiaire
+Candidat retenu, dont le compte est créé automatiquement lors de l'acceptation de sa candidature par l'administrateur.
+Accéder à un espace personnel clair avec ses informations de stage.
+Consulter l'emploi du temps en temps réel, recevoir des alertes en cas de modification.
+Passer les QCM dans la plage horaire définie et voir immédiatement ses résultats et corrections.
+Uploader son rapport de stage et suivre son statut de validation.
+Télécharger son attestation dès qu'elle est disponible.
+Ne pas savoir quand son rapport a été lu ou validé.
+Devoir relancer manuellement pour obtenir son attestation.
+Encadreur
+Collaborateur SYGALIN responsable du suivi pédagogique d'un ou plusieurs stagiaires. Son compte est créé par l'administrateur.
+Gérer l'emploi du temps de ses stagiaires directement dans l'application.
+Créer des QCM structurés avec contrôle de la fenêtre d'accès horaire.
+Consulter les résultats de ses stagiaires dans un tableau récapitulatif.
+Valider ou rejeter les rapports soumis, avec possibilité de commenter.
+Signer numériquement les documents et remplir les fiches de notation.
+Gérer les évaluations sur papier et ressaisir les notes manuellement.
+Ne pas disposer d'un récapitulatif centralisé des performances de ses stagiaires.
+Administrateur
+Responsable RH / gestionnaire principal du système. Accès complet à toutes les fonctionnalités de l'application.
+Visualiser et traiter toutes les candidatures depuis un tableau de bord centralisé.
+Créer automatiquement les comptes stagiaires et encadreurs lors de l'acceptation.
+Assigner les encadreurs, les thèmes et les périodes de stage.
+Générer les attestations dès que les conditions sont réunies.
+Piloter l'activité via des KPI en temps réel (candidatures, stagiaires actifs, taux de validation).
+Gérer des dizaines de dossiers dans des fichiers Excel non synchronisés.
+Générer manuellement chaque attestation, source d'erreurs fréquentes.
+ 
+
+3. Fonctionnalités principales
+
+Les fonctionnalités sont organisées par domaine métier. Chaque fonctionnalité est associée à un ou plusieurs acteurs et décrit le comportement attendu de l'application.
+
+3.1  Gestion des candidatures
+Permet aux visiteurs de soumettre un dossier de candidature en ligne sans créer de compte. L'administrateur peut ensuite traiter chaque dossier depuis son tableau de bord.
+Fonctionnalité
+Détail
+Acteurs
+Soumission de dossier
+Formulaire public avec 4 fichiers PDF obligatoires (lettre, demande, CV, certificat). Contrôle anti-doublon par email — mise à jour sans changer l'ID si email existant.
+Visiteur
+Confirmation automatique
+Email de confirmation envoyé au candidat après soumission réussie, avec récapitulatif des documents reçus.
+Visiteur
+Traitement des candidatures
+L'administrateur peut accepter ou refuser une candidature. Le statut passe de EN_ATTENTE à ACCEPTE ou REFUSE. Notification automatique au candidat.
+Administrateur
+Création de compte automatique
+Lors de l'acceptation, le système génère automatiquement un compte stagiaire avec l'email comme identifiant et un mot de passe initial envoyé par email.
+Administrateur
+
+3.2  Gestion des profils et assignations
+L'administrateur centralise la gestion de tous les utilisateurs et peut configurer les assignations dès la création des comptes.
+Fonctionnalité
+Détail
+Acteurs
+Création compte encadreur
+L'admin crée les comptes encadreurs avec nom, fonction, email et contact. Les identifiants sont transmis par email.
+Administrateur
+Assignation encadreur
+Attribution d'un encadreur à un ou plusieurs stagiaires. Mise à jour du statut 'est_libre' de l'encadreur automatiquement.
+Administrateur
+Attribution thème et période
+L'admin définit le thème de stage, la date de début et la date de fin pour chaque stagiaire.
+Administrateur
+Modification de profil
+Chaque utilisateur peut modifier sa photo de profil et son mot de passe. Les informations académiques sont modifiables uniquement par l'admin.
+Tous
+
+3.3  Emploi du temps et planning
+Un emploi du temps partagé et modifiable permet à tous les acteurs de visualiser les événements de la semaine (ateliers, évaluations, pauses, jours fériés). Les modifications déclenchent des notifications automatiques.
+Fonctionnalité
+Détail
+Acteurs
+Consultation du planning
+Vue hebdomadaire tabulaire des événements. Accessible en lecture seule pour les stagiaires.
+Stagiaire, Encadreur, Admin
+Modification du planning
+L'encadreur et l'admin peuvent modifier les cellules du tableau directement et valider via un bouton 'Mettre à jour'.
+Encadreur, Admin
+Notification de modification
+Dès qu'un emploi du temps est mis à jour, tous les stagiaires et encadreurs concernés reçoivent une notification in-app.
+Système
+Types d'événements
+4 types : ATELIER, EVALUATION, PAUSE, FERIE. Chaque événement peut être global ou ciblé sur un stagiaire spécifique.
+Encadreur, Admin
+
+ 
+
+3.4  Évaluations par QCM
+L'encadreur (et l'admin) peuvent créer des questionnaires à choix multiples avec une fenêtre d'accès horaire stricte. La note est calculée automatiquement à la soumission.
+Fonctionnalité
+Détail
+Acteurs
+Création de QCM
+Création de questionnaires avec N questions, 4 choix par question, une seule bonne réponse. Définition d'une date, heure de début et heure de fin d'accès.
+Encadreur, Admin
+Contrôle d'accès horaire
+Le stagiaire ne peut accéder au QCM qu'entre l'heure de début et l'heure de fin définies. En dehors de cette fenêtre, le QCM est verrouillé.
+Système
+Soumission unique
+Un stagiaire ne peut soumettre qu'une seule fois un questionnaire donné (contrainte unique en base de données).
+Stagiaire
+Calcul automatique de note
+À la soumission, le système calcule la note sur 20 en comparant les réponses choisies aux bonnes réponses et l'enregistre en base.
+Système
+Affichage des corrections
+Après soumission, le stagiaire peut voir ses réponses correctes, ses erreurs et la bonne réponse pour chaque question.
+Stagiaire
+Tableau des résultats
+L'encadreur dispose d'un tableau récapitulatif : nom du stagiaire, titre du QCM, date, heure, note obtenue, note générale cumulée.
+Encadreur, Admin
+
+3.5  Fiches de notation
+En complément des QCM automatisés, une fiche de notation manuelle permet d'évaluer les compétences transversales du stagiaire sur 4 critères qualitatifs. La note finale est calculée automatiquement.
+Fonctionnalité
+Détail
+Acteurs
+Saisie de la fiche
+4 critères notés sur 20 : note technique, assiduité, comportement, travail en équipe. Champ commentaire libre.
+Encadreur, Admin
+Calcul note finale
+La note finale est la moyenne arithmétique des 4 critères, recalculée automatiquement à chaque sauvegarde via la méthode save() du modèle.
+Système
+Consultation par le stagiaire
+Le stagiaire peut consulter sa fiche de notation depuis son espace personnel, en lecture seule.
+Stagiaire
+
+3.6  Gestion des documents et rapports
+Les stagiaires uploadent leur rapport final en PDF. L'encadreur valide ou rejette le document, avec possibilité d'apposer une signature numérique.
+Fonctionnalité
+Détail
+Acteurs
+Upload rapport
+Le stagiaire uploade son rapport final au format PDF (max 10 Mo). Le système valide le type de fichier avant l'enregistrement.
+Stagiaire
+Validation / rejet
+L'encadreur ou l'admin peut valider ou rejeter le rapport avec un commentaire. Le stagiaire reçoit une notification du résultat.
+Encadreur, Admin
+Signature numérique
+L'encadreur et l'admin peuvent signer numériquement les documents via un service externe de signature électronique.
+Encadreur, Admin
+Téléchargement de documents
+Les documents mis à disposition par l'administration (convocations, guides) sont téléchargeables depuis l'espace stagiaire.
+Stagiaire
+
+ 
+
+3.7  Génération des attestations
+L'attestation de stage est générée automatiquement en PDF dès que le rapport est validé. Elle peut être signée numériquement et téléchargée par le stagiaire.
+Fonctionnalité
+Détail
+Acteurs
+Génération automatique
+Condition : rapport uploadé ET statut VALIDE. L'admin déclenche la génération — le système produit un PDF structuré via ReportLab.
+Admin
+Signature de l'attestation
+L'attestation peut être signée numériquement avant mise à disposition. Le statut passe de EN_ATTENTE à SIGNEE.
+Admin, Encadreur
+Téléchargement
+Le stagiaire peut télécharger son attestation depuis son espace personnel dès qu'elle est disponible. Notification automatique envoyée.
+Stagiaire
+
+3.8  Notifications in-app
+Un système de notifications en temps réel (stockées en base, affichées dans l'application) informe chaque acteur des événements qui le concernent, sans recours à des outils externes.
+Fonctionnalité
+Détail
+Acteurs
+Candidature acceptée
+Notification envoyée au stagiaire avec ses identifiants de connexion.
+Stagiaire
+Thème attribué
+Notification au stagiaire et à l'encadreur lors de l'attribution d'un thème.
+Stagiaire, Encadreur
+Planning mis à jour
+Notification à tous les utilisateurs concernés dès qu'un événement est modifié.
+Stagiaire, Encadreur
+Évaluation à venir
+Rappel automatique avant le début d'un QCM ou d'un atelier planifié.
+Stagiaire
+Rapport validé / rejeté
+Notification immédiate au stagiaire après décision de l'encadreur ou de l'admin.
+Stagiaire
+Attestation disponible
+Notification dès que l'attestation est générée et prête au téléchargement.
+Stagiaire
+
+ 
+
+4. Contraintes et exigences
+
+Cette section définit les contraintes non fonctionnelles qui encadrent la conception et le développement de l'application. Elles sont aussi contraignantes que les fonctionnalités elles-mêmes.
+
+4.1 Exigences techniques — Stack technologique
+Couche
+Technologie
+Justification
+Frontend
+React.js 18
+SPA moderne, composants réutilisables, gestion d'état via hooks.
+Backend
+Django + Django REST Framework
+API REST robuste, ORM intégré, gestion des permissions et sérialiseurs.
+Authentification
+JWT via djangorestframework-simplejwt
+Tokens access (courte durée) et refresh (longue durée). Toutes les routes protégées nécessitent un token valide.
+Base de données
+PostgreSQL (prod) / SQLite (dev)
+Gestion relationnelle avec migrations Django. PostgreSQL obligatoire en production pour les contraintes avancées.
+Notifications RT
+Django Channels + WebSocket
+Notifications in-app sans rechargement de page. Nécessite un serveur ASGI (Daphne ou Uvicorn).
+Email
+Django Email Framework 
+Envoi des confirmations, identifiants de connexion et alertes automatisées.
+Génération PDF
+ReportLab
+Génération programmatique des attestations de stage au format PDF avec mise en page personnalisée.
+Signature numérique
+Service externe
+Intégration d'un système tiers de signature électronique via API REST.
+Fichiers uploadés
+Django FileField — stockage local
+Validation stricte : PDF uniquement, taille maximale 10 Mo par fichier. Organisation par dossiers selon le type de document.
+CORS
+django-cors-headers
+Autorisation explicite des requêtes cross-origin depuis le frontend React vers l'API Django.
+Configuration
+python-decouple + .env
+Isolation des secrets (clés API, credentials DB) par fichier d'environnement — jamais en dur dans le code.
+
+4.2 Contraintes légales et métier
+Contrainte
+Description
+Confidentialité des données
+Les données personnelles des candidats et stagiaires (CV, coordonnées, notes) doivent être accessibles uniquement aux utilisateurs autorisés selon leur rôle. 
+Anti-doublon candidature
+Une seule candidature par adresse email. Si un candidat resoumet avec le même email, ses fichiers sont mis à jour sans créer d'entrée supplémentaire en base.
+Validation des fichiers
+Tout fichier uploadé doit être validé côté backend (extension .pdf ET vérification du type MIME). Les fichiers non conformes sont rejetés avec un message d'erreur explicite.
+Intégrité des évaluations
+La note d'un QCM est calculée et verrouillée par le système à la soumission. Aucun utilisateur ne peut modifier manuellement une note de QCM enregistrée.
+Signature électronique
+La signature numérique des documents doit être réalisée via un service externe certifié. La validité juridique de la signature relève de la responsabilité du fournisseur de service.
+Conservation des données
+Les dossiers de candidature et les attestations doivent être conservés conformément aux règles en vigueur. Une politique de durée de rétention doit être définie avant la mise en production.
+
+4.3 Contraintes matérielles et infrastructure
+Exigence
+Détail
+Navigateurs supportés
+Chrome, Firefox, Edge, Safari — versions N et N-1. Responsive design obligatoire (mobile, tablette, desktop).
+Disponibilité cible
+99,5 % de disponibilité en heures ouvrées. Maintenance planifiée hors heures ouvrées avec notification préalable.
+Performances
+Temps de réponse API inférieur à 500 ms pour 95 % des requêtes. Génération d'attestation PDF en moins de 3 secondes.
+Sécurité réseau
+HTTPS obligatoire en production. Tokens JWT avec expiration courte (15 min access, 7 jours refresh). Protection CSRF sur toutes les mutations.
+Environnements
+Trois environnements distincts : développement (SQLite local), recette (PostgreSQL, données anonymisées), production (PostgreSQL, backups quotidiens).
+Hébergement
+ Backend Django via Gunicorn/Daphne derrière Nginx. Frontend React servi en statique ou via CDN.
+ 
+
+5. Critères de succès et KPI
+
+Les KPI (Key Performance Indicators) permettent de mesurer objectivement si chaque fonctionnalité répond aux attentes métier. Ils sont définis par domaine fonctionnel et incluent une cible chiffrée ainsi que la méthode de mesure à appliquer.
+
+Principe
+Un KPI n'est utile que s'il est mesurable automatiquement. Chaque indicateur ci-dessous est rattaché à des données disponibles en base ou dans les logs applicatifs, sans intervention manuelle.
+
+KPI
+Description
+Cible
+Méthode de mesure
+Candidatures
+Taux de soumission complète
+% de candidatures avec les 4 fichiers PDF valides soumis sans erreur.
+> 90 % des soumissions sont complètes du premier coup
+Dashboard admin — comptage automatique
+Délai de traitement
+Temps moyen entre la soumission d'une candidature et la décision de l'admin.
+< 5 jours ouvrés
+DateTimeField : date_soumission vs date_modification
+Taux de doublon évité
+% de ressoumissions correctement mises à jour sans créer de doublon.
+100 % — zéro doublon toléré
+Requête unicité email en base
+Évaluations QCM
+Taux de participation aux QCM
+% de stagiaires ayant soumis le QCM dans la fenêtre d'accès autorisée.
+> 95 % des stagiaires actifs participent
+Comptage SoumissionQCM / stagiaires actifs
+Précision du calcul de note
+Absence d'écart entre la note calculée et la correction manuelle sur un échantillon.
+0 écart constaté sur 100 % des cas testés
+Tests unitaires sur la méthode calculer_note()
+Délai d'affichage des résultats
+Temps entre la soumission du QCM et l'affichage des corrections au stagiaire.
+< 3 secondes
+Mesure temps de réponse API soumission
+Documents & attestations
+Taux de validation des rapports
+% de rapports soumis ayant reçu une décision (validé ou rejeté) dans les délais.
+> 85 % traités en moins de 7 jours ouvrés
+Date_upload vs date_validation — alerte si dépassement
+Taux de génération d'attestation
+% de stagiaires terminés ayant leur attestation disponible au téléchargement.
+100 % des stagiaires TERMINE avec rapport VALIDE
+Comptage Attestation.statut par ProfilStagiaire.statut
+Délai de génération PDF
+Temps de génération d'une attestation PDF par le système.
+< 3 secondes par attestation
+Mesure de performance de la vue générer_attestation()
+Notifications
+Taux de livraison des notifications
+% de notifications créées en base et affichées dans l'interface sans erreur.
+100 % de fiabilité — aucune perte de notification
+Comptage Notification.destinataire vs événements déclencheurs
+Délai de notification
+Temps entre le déclenchement de l'événement et la réception de la notification.
+< 5 secondes en conditions normales
+Log horodaté : événement vs date_creation notification
+Taux de lecture
+% de notifications marquées comme lues dans les 24h après leur création.
+> 80 % de lecture dans les 24h
+Champ Notification.lu — rapport hebdomadaire admin
+Expérience utilisateur
+Disponibilité de l'application
+Uptime mesuré en production sur une période glissante de 30 jours.
+> 99,5 % en heures ouvrées
+Monitoring serveur (outil de surveillance à définir)
+Performances API
+Temps de réponse pour 95 % des requêtes API.
+< 500 ms pour GET, < 800 ms pour POST avec upload
+Logs Nginx / profiling Django Debug Toolbar (dev)
+Taux d'erreur utilisateur
+% de sessions se terminant par une erreur 4xx ou 5xx non gérée.
+< 1 % des sessions en production
+Logs d'erreur serveur — alertes automatiques si dépassé
+
+5.1 Tableau de bord administrateur — KPI en temps réel
+Le tableau de bord de l'administrateur doit afficher en permanence les indicateurs suivants pour permettre un pilotage opérationnel de l'activité :
+
+Indicateur
+Source de données
+Nombre de candidatures en attente
+COUNT(Candidature) WHERE statut = EN_ATTENTE
+Nombre de stagiaires actifs
+COUNT(ProfilStagiaire) WHERE statut = ACTIF
+Nombre d'encadreurs disponibles (est_libre=True)
+COUNT(ProfilEncadreur) WHERE est_libre = True
+Taux de rapports validés ce mois
+COUNT(Document VALIDE) / COUNT(Document total) × 100
+Nombre d'attestations générées
+COUNT(Attestation) WHERE statut = SIGNEE
+Nombre de notifications non lues (admin)
+COUNT(Notification) WHERE lu = False AND destinataire = admin
+
+ 
+
+6. Roadmap et jalons
+
+La roadmap est découpée en quatre phases successives, chacune correspondant à un jalon livrable et mesurable. Chaque phase s’appuie sur les livrables de la précédente et donne lieu à une recette avant passage à la suivante.
+6.1 Phase 1 — Fondations et gestion des candidatures (Semaine 1)
+Objectif : Mettre en place l’infrastructure technique et la brique de base de l’application.
+•  Configuration des environnements (développement, recette, production).
+•  Modélisation de la base de données et mise en place des migrations Django.
+•  Développement du formulaire public de candidature (upload PDF, contrôle anti-doublon, confirmation email).
+•  Authentification JWT et gestion des rôles (Visiteur, Stagiaire, Encadreur, Administrateur).
+Jalon 1 : Un visiteur peut soumettre une candidature complète en ligne et l’administrateur peut la consulter et la traiter depuis son tableau de bord.
+6.2 Phase 2 — Suivi pédagogique et évaluations (Semaines 2)
+Objectif : Activer les fonctionnalités d’espace personnel, de planning et d’évaluation.
+•  Espaces personnels Stagiaire et Encadreur (tableaux de bord, profils, assignations).
+•  Module emploi du temps hebdomadaire (création, modification, 4 types d’événements).
+•  Module QCM (création, fenêtre d’accès horaire, soumission unique, calcul automatique de note, corrections).
+•  Fiches de notation manuelle (4 critères, calcul note finale, consultation stagiaire).
+Jalon 2 : Un stagiaire peut consulter son planning, passer un QCM dans la fenêtre autorisée et voir ses résultats immédiatement. L’encadreur dispose d’un tableau récapitulatif des notes.
+6.3 Phase 3 — Documents, rapports et attestations (Semaine 3)
+Objectif : Automatiser la chaîne documentaire de bout en bout.
+•  Upload et validation des rapports de stage (PDF, 10 Mo max, validation MIME).
+•  Workflow de validation / rejet par l’encadreur ou l’administrateur (avec commentaires).
+•  Génération automatique des attestations PDF via ReportLab (condition : rapport validé).
+•  Intégration du service de signature numérique externe (API REST).
+Jalon 3 : Un stagiaire ayant terminé son stage peut télécharger son attestation signée numériquement dans un délai inférieur à 3 secondes après validation du rapport.
+6.4 Phase 4 — Notifications, tableau de bord et recette finale (Semaine 4)
+Objectif : Finaliser le système de notifications temps réel, les KPI du tableau de bord et préparer la mise en production.
+•  Système de notifications in-app via Django Channels / WebSocket (6 types d’événements).
+•  Tableau de bord administrateur avec KPI en temps réel (candidatures, stagiaires actifs, rapports, attestations).
+•  Tests de charge, audit sécurité (HTTPS, JWT, CSRF) et optimisation des performances API.
+•  Recette utilisateur (UAT) avec les équipes RH et encadreurs, correction des anomalies.
+•  Déploiement en production (Gunicorn/Daphne + Nginx, PostgreSQL, backups quotidiens).
+Jalon 4 — Mise en production : L’application est complètement opérationnelle en production, les KPI sont mesurables en temps réel et le taux de disponibilité atteint 99,5 % en heures ouvrables.
