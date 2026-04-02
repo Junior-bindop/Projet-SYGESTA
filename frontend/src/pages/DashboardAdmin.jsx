@@ -149,7 +149,7 @@ export default function DashboardAdmin() {
           {activeTab === 'encadreurs' && <EncadreursSection data={data.encadreurs} onUpdate={loadData} />}
           {activeTab === 'candidatures' && <CandidaturesSection data={data.candidatures} onUpdate={loadData} />}
           {activeTab === 'emplois' && <EmploisSection data={data.emplois} onUpdate={loadData} />}
-          {activeTab === 'evaluations' && <EvaluationsSection evaluations={data.evaluations} resultats={data.resultats} onUpdate={loadData} />}
+          {activeTab === 'evaluations' && <EvaluationsSection evaluations={data.evaluations} resultats={data.resultats} encadreurs={data.encadreurs} stagiaires={data.stagiaires} onUpdate={loadData} />}
           {activeTab === 'documents' && <DocumentsSection data={data.documents} all_users={data.all_users} onUpdate={loadData} />}
           {activeTab === 'profil' && <ProfilSection user={data.user} onUpdate={loadData} />}
         </div>
@@ -162,6 +162,32 @@ export default function DashboardAdmin() {
 function StagiairesSection({ data, encadreurs, onUpdate }) {
   const [form, setForm] = useState({ nom: '', prenom: '', niveau: 'Master 1', filiere: '', email: '', contact: '', encadreur: '' });
   const [loading, setLoading] = useState(false);
+  const [editId, setEditId] = useState(null);
+  const [editForm, setEditForm] = useState({});
+
+  const token = () => localStorage.getItem('access_token');
+  const cfg = () => ({ headers: { Authorization: `Bearer ${token()}` } });
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Supprimer ce stagiaire définitivement ?')) return;
+    try {
+      await axios.delete(`${API}/stagiaires/${id}/`, cfg());
+      onUpdate();
+    } catch { alert('Erreur lors de la suppression.'); }
+  };
+
+  const startEdit = (s) => {
+    setEditId(s.id);
+    setEditForm({ niveau: s.niveau, filiere: s.filiere, theme: s.theme || '', statut: s.statut, encadreur: s.encadreur || '' });
+  };
+
+  const saveEdit = async () => {
+    try {
+      await axios.patch(`${API}/stagiaires/${editId}/`, editForm, cfg());
+      setEditId(null);
+      onUpdate();
+    } catch { alert('Erreur lors de la modification.'); }
+  };
 
   const handleCreateStagiaire = async () => {
     if (!form.nom || !form.email) return alert('Nom et Email requis');
@@ -206,20 +232,24 @@ function StagiairesSection({ data, encadreurs, onUpdate }) {
           <thead><tr><th>Nom & Prénom</th><th>Niveau</th><th>Filière</th><th>Thème de stage</th><th>Contact</th><th>Statut</th><th>Actions</th></tr></thead>
           <tbody>
             {data.map(s => (
-              <tr key={s.id}>
-                <td><strong>{s.user_nom}</strong></td>
-                <td>{s.niveau}</td>
-                <td>{s.filiere}</td>
-                <td>{s.theme || '—'}</td>
-                <td>{s.user_email}</td>
-                <td><span className={`admin-status-badge ${s.statut === 'ACTIF' ? 's-encours' : 's-attente'}`}>{s.statut}</span></td>
-                <td>
-                  <div className="admin-action-btns">
-                    <button className="admin-btn-edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button>
-                    <button className="admin-btn-del"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
-                  </div>
-                </td>
-              </tr>
+              <React.Fragment key={s.id}>
+                <tr>
+                  <td><strong>{s.user_nom}</strong></td>
+                  <td>{editId===s.id ? <select className="admin-form-input admin-select" value={editForm.niveau} onChange={e=>setEditForm({...editForm,niveau:e.target.value})}><option>Licence 3</option><option>Master 1</option><option>Master 2</option></select> : s.niveau}</td>
+                  <td>{editId===s.id ? <input className="admin-form-input" value={editForm.filiere} onChange={e=>setEditForm({...editForm,filiere:e.target.value})} /> : s.filiere}</td>
+                  <td>{editId===s.id ? <input className="admin-form-input" value={editForm.theme} onChange={e=>setEditForm({...editForm,theme:e.target.value})} /> : (s.theme || '—')}</td>
+                  <td>{s.user_email}</td>
+                  <td><span className={`admin-status-badge ${s.statut==='ACTIF'?'s-encours':'s-attente'}`}>{s.statut}</span></td>
+                  <td>
+                    <div className="admin-action-btns">
+                      {editId===s.id
+                        ? <><button className="admin-btn-enreg" style={{padding:'4px 10px',fontSize:'12px'}} onClick={saveEdit}>Sauv.</button><button className="admin-btn-del" style={{padding:'4px 10px',fontSize:'12px'}} onClick={()=>setEditId(null)}>✕</button></>
+                        : <><button className="admin-btn-edit" onClick={()=>startEdit(s)}><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button><button className="admin-btn-del" onClick={()=>handleDelete(s.id)}><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              </React.Fragment>
             ))}
           </tbody>
         </table>
